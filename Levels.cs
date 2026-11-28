@@ -30,6 +30,7 @@ public static class Levels
             Catalog.Rat(3, 3),
             Catalog.Goblin(6, 1),
             Catalog.Skeleton(8, 7),
+            Catalog.Troll(4, 5),
         };
     }
 
@@ -44,12 +45,13 @@ public static class Levels
     }
 
     // Товары торговца по порядку: товар номер 1, товар номер 2...
-    public static Item[] CreateGoods()
+   public static Item[] CreateGoods()
+{
+    return new Item[]
     {
-        return new Item[]
-        {
-            Catalog.SmallPotion(),
-            Catalog.Sword(),
-        };
-    }
+        Catalog.SmallPotion(),
+        Catalog.Sword(),
+        Catalog.BigPotion()
+    };
+}
 }

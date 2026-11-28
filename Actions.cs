@@ -10,37 +10,49 @@ public static class Actions
     //   — если на клетке лежит предмет, игрок подбирает его;
     //   — если игрок встал на выход, игра выиграна.
     public static string Move(Game game, int dx, int dy)
+{
+    Player player = game.Player;
+    int newX = player.X + dx;
+    int newY = player.Y + dy;
+
+    if (game.Map.IsWall(newX, newY))
+        return "Там стена.";
+
+    Monster monster = game.FindMonsterAt(newX, newY);
+
+    if (monster != null)
     {
-        Player player = game.Player;
-        int newX = player.X + dx;
-        int newY = player.Y + dy;
+        bool wasAlive = monster.IsAlive;
+        string attackMessage = Combat.PlayerAttacks(player, monster);
 
-        if (game.Map.IsWall(newX, newY))
-            return "Там стена.";
+        if (wasAlive && !monster.IsAlive)
+            game.AddKill();
 
-        Monster monster = game.FindMonsterAt(newX, newY);
-        if (monster != null)
-            return Combat.PlayerAttacks(player, monster);
-
-        bool isExit = game.Map.IsExit(newX, newY);
-        if (isExit && !player.Bag.Has(Item.Key))
-            return "Выход заперт. Нужен ключ.";
-
-        player.MoveTo(newX, newY);
-        string message = "Вы перешли на клетку (" + newX + ", " + newY + ").";
-
-        FloorItem loot = game.FindLootAt(newX, newY);
-        if (loot != null)
-            message += " " + PickUp(player, loot);
-
-        if (isExit)
-        {
-            game.Win();
-            message += " Вы открыли дверь ключом и вышли из подземелья!";
-        }
-
-        return message;
+        return attackMessage;
     }
+
+    bool isExit = game.Map.IsExit(newX, newY);
+
+    if (isExit && !player.Bag.Has(Item.Key))
+        return "Выход заперт. Нужен ключ.";
+
+    player.MoveTo(newX, newY);
+
+    string message = "Вы перешли на клетку (" + newX + ", " + newY + ").";
+
+    FloorItem loot = game.FindLootAt(newX, newY);
+
+    if (loot != null)
+        message += " " + PickUp(player, loot);
+
+    if (isExit)
+    {
+        game.Win();
+        message += " Вы открыли дверь ключом и вышли из подземелья!";
+    }
+
+    return message;
+}
 
     // Игрок подбирает предмет с пола. Если в сумке нет места, предмет остаётся лежать.
     static string PickUp(Player player, FloorItem loot)

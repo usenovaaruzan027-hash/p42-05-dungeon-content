@@ -9,6 +9,7 @@ public class Game
     public FloorItem[] Loot { get; }            // предметы на полу
     public Shop Shop { get; }
     public int Turn { get; private set; }       // сколько ходов сделано
+    public int KilledMonsters { get; private set; }  //Добавили счетчик убитых монстров 
     public bool IsWon { get; private set; }     // игрок дошёл до выхода
 
     // Игра закончена: победа или игрок погиб.
@@ -97,7 +98,11 @@ public class Game
     }
 
     // Живой монстр на клетке (x, y). Если такого нет — null.
-    public Monster FindMonsterAt(int x, int y)
+   public void AddKill()
+{
+    KilledMonsters++;
+}
+   public Monster FindMonsterAt(int x, int y)
     {
         for (int i = 0; i < Monsters.Length; i++)
         {
